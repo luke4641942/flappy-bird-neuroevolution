@@ -1,6 +1,6 @@
 # Neural Networks (C#)
 
-A small .NET workspace for learning neural networks. The app code and its automated tests are kept in separate projects.
+A small C# and .NET workspace for learning neural networks. The app code and its automated tests are kept in separate projects. All code will be manually written to learn core neural network theory and test my understanding in this sandbox (except initial set up). Will also give me a chance to brush up on C# at the same time.
 
 ## Requirements
 
@@ -39,3 +39,4 @@ In VS Code, use **Terminal > Run Task... > dotnet test** to run the test suite.
 
 - `src/NeuralNetworks` — console app and neural-network code
 - `tests/NeuralNetworks.Tests` — automated unit tests
+    
