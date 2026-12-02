@@ -2,6 +2,13 @@
 
 A small C# and .NET workspace for learning neural networks. The app code and its automated tests are kept in separate projects. All code will be manually written to learn core neural network theory and test my understanding in this sandbox (except initial set up). Will also give me a chance to brush up on C# at the same time.
 
+# Learning Tasks 
+- [x] Set up workspace and repo
+- [x] Watch chapters 1-4 of 3Blue1Brown Deep Learning Chapters on YouTube
+- [ ] Build backprop engine
+- [ ] Test and prove engine
+- [ ] Build visual
+
 ## Requirements
 
 - .NET 10 SDK
