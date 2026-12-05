@@ -9,9 +9,9 @@ A small C# and .NET workspace for learning neural networks. The app code and its
 - [ ] Test and prove engine
 - [ ] Build visual
 
-- [ ] ## Firstpass through a single neuron
+### Firstpass through a single neuron
 ![Computation graph of a neuron](docs/images/neuron_firstpass.png)
-- [ ] ## Firstpass through a single neuron
+### Firstpass through a single neuron
 ![Computation graph of a neuron with gradients](docs/images/neuron_backprop.png)
 
 ## Requirements
