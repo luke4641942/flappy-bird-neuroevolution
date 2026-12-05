@@ -13,3 +13,4 @@ obj/
 !.vscode/extensions.json
 !.vscode/tasks.json
 
+!docs/images/*.png

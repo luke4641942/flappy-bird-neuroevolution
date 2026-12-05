@@ -62,7 +62,7 @@ public static class NeuronExample
         var o = sumWithBias.Tanh();
         o.Label = "o";
 
-        GraphDrawer.Save(o, "neuron.png");
+        GraphDrawer.Save(o, "neuron_firstpass.png");
 
         return new Neuron(x1, x2, w1, w2, b, x1w1, x2w2, sum, sumWithBias, o);
     }
@@ -119,6 +119,6 @@ public static class NeuronExample
         var neuron = Build();
         Console.WriteLine($"Neuron output: {neuron.O.Data}");
         ManualGradients(neuron);
-        GraphDrawer.Save(neuron.O, "neuron.png");
+        GraphDrawer.Save(neuron.O, "neuron_backprop.png");
     }
 }
