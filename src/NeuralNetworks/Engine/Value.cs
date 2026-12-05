@@ -53,6 +53,15 @@ public class Value
         return output;
     }
 
+    public static Value operator -(Value a, Value b) {
+        var output = new Value(a.Data - b.Data, "-", "", a, b);
+        output.Backward = () => {
+            a.Grad += 1.0 * output.Grad;
+            b.Grad += -1.0 * output.Grad;
+        };
+        return output;
+    }
+
     public static Value operator *(Value a, Value b) {
         var output = new Value(a.Data * b.Data, "*", "", a, b);
         output.Backward = () => {
@@ -61,6 +70,29 @@ public class Value
         };
         return output;
     }
+
+    public static Value exp(Value a) {
+        var output = new Value(Math.Exp(a.Data), "exp", "", a);
+        output.Backward = () => {
+            a.Grad += output.Data * output.Grad;
+        };
+        return output;
+    }
+
+    /// <summary>Raises this value to a plain-number power, e.g. x.Pow(2) or x.Pow(-1).</summary>
+    public Value Pow(double exponent)
+    {
+        var output = new Value(Math.Pow(Data, exponent), $"**{exponent}", "", this);
+        output.Backward = () =>
+        {
+            // Power rule: d/dx x^n = n * x^(n-1)
+            Grad += exponent * Math.Pow(Data, exponent - 1) * output.Grad;
+        };
+        return output;
+    }
+
+    public static Value operator /(Value a, Value b) => a * b.Pow(-1);
+
 
     public static List<Value> buildTopo(Value v) {
         var topo = new List<Value>();

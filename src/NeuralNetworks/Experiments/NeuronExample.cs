@@ -58,11 +58,14 @@ public static class NeuronExample
         var sumWithBias = sum + b;
         sumWithBias.Label = "n";
 
+        // Testing exp and pow functions
+        var expTest = Value.exp(2 * sumWithBias);
+
         // apply activation function (tanh) to the sum with bias to get the final output
-        var o = sumWithBias.Tanh();
+        var o = (expTest - 1) / (expTest + 1);
         o.Label = "o";
 
-        GraphDrawer.Save(o, "neuron_firstpass.png");
+        GraphDrawer.Save(o, "docs/images/neuron_firstpass.png");
 
         return new Neuron(x1, x2, w1, w2, b, x1w1, x2w2, sum, sumWithBias, o);
     }
@@ -119,6 +122,6 @@ public static class NeuronExample
         var neuron = Build();
         Console.WriteLine($"Neuron output: {neuron.O.Data}");
         ManualGradients(neuron);
-        GraphDrawer.Save(neuron.O, "neuron_backprop.png");
+        GraphDrawer.Save(neuron.O, "docs/images/neuron_backprop.png");
     }
 }
