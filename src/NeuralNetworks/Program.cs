@@ -1,4 +1,6 @@
-using NeuralNetworks;
+using NeuralNetworks.Experiments;
 
-Console.WriteLine("Neural Networks learning workspace");
-Console.WriteLine($"Sigmoid(0) = {ActivationFunctions.Sigmoid(0):F2}");
+// Uncomment the experiment you want to run:
+// DerivativePlot.Run();
+// ManualBackprop.Run();
+NeuronExample.Run();

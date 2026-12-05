@@ -4,6 +4,10 @@ obj/
 *.user
 *.suo
 
+## Generated plots and graphs
+*.png
+*.dot
+
 ## Visual Studio Code
 .vscode/*
 !.vscode/extensions.json
