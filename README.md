@@ -5,9 +5,14 @@ A small C# and .NET workspace for learning neural networks. The app code and its
 # Learning Tasks 
 - [x] Set up workspace and repo
 - [x] Watch chapters 1-4 of 3Blue1Brown Deep Learning Chapters on YouTube
-- [ ] Build backprop engine
+- [x] Build backprop engine
 - [ ] Test and prove engine
 - [ ] Build visual
+
+- [ ] ## Firstpass through a single neuron
+![Computation graph of a neuron](docs/images/neuron_firstpass.png)
+- [ ] ## Firstpass through a single neuron
+![Computation graph of a neuron with gradients](docs/images/neuron_backprop.png)
 
 ## Requirements
 
