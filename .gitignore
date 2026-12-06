@@ -6,6 +6,7 @@ obj/
 
 ## Generated plots and graphs
 *.png
+*.svg
 *.dot
 
 ## Visual Studio Code
