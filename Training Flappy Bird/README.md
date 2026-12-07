@@ -1,34 +1,101 @@
 # Training Flappy Bird
 
-Teaching neural networks to play a flappy-bird-style game, using the `Value` / `Mlp` engine built in [Learning Micrograd](../Learning%20Micrograd/).
+A population of 100 birds teaches itself to play a flappy-bird-style game by **evolving neural networks**. There are no ML libraries: each bird's brain runs on the autograd engine and `Mlp` I built from scratch in C# in [Learning Micrograd](../Learning%20Micrograd/).
 
-## Approach: neuroevolution
+<!-- VIDEOS: record each clip (Cmd+Shift+5 on macOS), convert to GIF, and save to docs/images/.
+     GIFs stored in the repo autoplay on GitHub. To use .mp4 instead: drag the file into the README
+     editor on github.com, then paste the https://github.com/user-attachments/... link it gives you into src. -->
+<table>
+  <tr>
+    <th>First 30 seconds: random brains</th>
+    <th>Last 30 seconds: after training</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/training_start.gif" alt="Generation 1: birds with random brains crash almost immediately" width="400"></td>
+    <td><img src="docs/images/training_end.gif" alt="After training: birds fly through pipe after pipe" width="400"></td>
+  </tr>
+</table>
 
-Instead of backprop, birds learn by **evolution**:
+## How it works
 
-1. Spawn a population of birds (e.g. 100), each with a randomly initialised `Mlp` brain.
-2. Every frame, each brain sees a few numbers (its height, its velocity, the distance to the next pipe, where the gap is) and outputs "flap" or "don't flap".
-3. When every bird has crashed, score each one by how far it got (its **fitness**).
-4. Keep the best few, copy them, and randomly nudge (**mutate**) the copies' weights to make the next generation.
-5. Repeat. Within a few dozen generations the birds play well.
+### The brain
+Each bird has a small neural network: **4 inputs → 6 hidden neurons → 1 output** (`tanh` activations, 37 weights and biases). Every frame it sees:
 
-Why not backprop? Backprop needs a "correct answer" for every output. Here there isn't one per frame, only "you died 3 seconds later". Evolution only needs a score. (Reinforcement learning is the backprop-based way to handle that, which is a good follow-up project.)
+| Input | Scaled by |
+|---|---|
+| Height of the bird | screen height |
+| Vertical speed | max fall speed |
+| Horizontal distance to the next pipe | screen width |
+| Height of the gap relative to the bird | screen height |
 
-## Tasks
+All four are scaled to roughly -1 to 1 so no single input swamps the others. The output is between -1 and 1: **above 0 means flap.**
 
-- [x] **Stage 1: playable game.** `Game/` (Bird, Pipe, World) plus `Rendering/Renderer.cs`. Play it with Space.
-- [ ] **Stage 2: one brain.** `Ai/Brain.cs`. Hook a random `Mlp` up to a bird and watch it flap badly.
-- [ ] **Stage 3: evolution.** `Ai/Population.cs`. Many birds, fitness, selection, mutation, generations.
-- [ ] **Stage 4: speed and polish.** Fast-forward / headless training, save the best brain, plot best score per generation.
+### Evolution instead of backprop
+Backprop needs a correct answer for every output, and this game doesn't have one per frame. The only feedback is "you crashed 3 seconds later". Evolution needs nothing but a score:
+
+1. **Play:** all 100 birds fly at once until they crash.
+2. **Score:** fitness is how long each bird survived.
+3. **Select:** the top 10% are carried into the next generation unchanged (*elitism*), so the best brain found so far is never lost.
+4. **Mutate:** the other 90 are copies of random elites, with about 10% of their weights nudged by up to ±0.5. Most mutations make a bird worse, and occasionally one makes it better; that bird becomes a parent next time.
+5. **Repeat.**
+
+### Training cap
+A trained bird can fly forever, which would freeze evolution. So a generation also ends when a bird reaches a **training cap** of pipes. The cap starts at 100 and rises by 100 whenever 10 or more birds survive to it. The challenge grows as the birds improve, which is a simple form of *curriculum learning*.
+
+## Results
+
+In a headless test run, with no window and the run cut off at 2 minutes:
+
+| Generation | Best bird survived |
+|---|---|
+| 0 (random) | 3.7 s |
+| 10 | 15.7 s |
+| 13 | 42.7 s |
+| 14 onwards | full 2 minutes, every generation |
+
+<!-- TODO: replace with numbers from your own run, or a chart of best score per generation -->
+
+## What's on screen
+- **Top bar:** generation and birds still alive.
+- **Pipes:** each pipe shows its number, which fades once passed, so the score can be read off the screen.
+- **Bottom bar:** the current training cap, the best score so far, and a progress bar towards the cap.
+
+## Design decisions
+- **The game logic has no drawing code.** `World` can run without a window, so training can be tested and sped up headlessly.
+- **Fixed time step:** every frame advances 1/60 s regardless of real frame rate, so a given brain always behaves identically.
+- **One game for any number of players:** `World.Update` takes a list of birds, so the same code runs a human player or 100 AIs.
+- **Seedable pipe layouts:** `new World(seed)` replays the same course, for comparing generations fairly.
+
+## Who wrote what
+This is a learning project, so I want to be clear about the split:
+- **Me:** the neural network engine ([Learning Micrograd](../Learning%20Micrograd/)), the bird's brain (`Ai/Brain.cs`), and the genetic algorithm (`Ai/Population.cs`).
+- **Written with Claude (AI assistant):** the game itself, the rendering, and the training cap and HUD helpers. Files and sections are marked `CLAUDE WRITTEN` / `Claude added` in the code.
 
 ## Run
 
+Requires the .NET 10 SDK. From the repo root:
+
 ```sh
-dotnet run --project src/FlappyBird
+dotnet run --project "Training Flappy Bird/src/FlappyBird"
 ```
 
-## Layout
+## Project layout
 
-- `src/FlappyBird/Game` — game rules and physics, no drawing (so training can run without a window)
-- `src/FlappyBird/Ai` — the brain (wraps `Mlp`) and the genetic algorithm
-- `src/FlappyBird/Rendering` — Raylib drawing
+```
+src/FlappyBird/
+├── Game/        Bird, Pipe, World: rules and physics, no drawing
+├── Ai/          Brain (wraps Mlp) and Population (the genetic algorithm)
+├── Rendering/   Raylib drawing and HUD
+└── Program.cs   Game loop: step → evolve when the generation ends → draw
+```
+
+## Roadmap
+
+- [x] Playable game
+- [x] Neural network brain
+- [x] Evolution: fitness, elitism, mutation
+- [x] Training cap that rises as birds improve
+- [ ] Fast-forward key to train faster than real time
+- [ ] Save the best brain to a file, plus a "watch mode" that loads and plays it
+- [ ] Chart of best score per generation
+- [ ] Compare against reinforcement learning (backprop-based) on the same game
