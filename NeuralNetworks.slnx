@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Learning Micrograd/" />
+  <Folder Name="/Learning Micrograd/src/">
+    <Project Path="Learning Micrograd/src/NeuralNetworks/NeuralNetworks.csproj" />
+  </Folder>
+  <Folder Name="/Learning Micrograd/tests/">
+    <Project Path="Learning Micrograd/tests/NeuralNetworks.Tests/NeuralNetworks.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Training Flappy Bird/" />
+  <Folder Name="/Training Flappy Bird/src/">
+    <Project Path="Training Flappy Bird/src/FlappyBird/FlappyBird.csproj" />
+  </Folder>
+</Solution>
