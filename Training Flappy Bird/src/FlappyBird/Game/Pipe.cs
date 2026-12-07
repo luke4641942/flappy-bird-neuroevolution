@@ -7,8 +7,9 @@ namespace FlappyBird.Game;
 /// <summary>
 /// One pair of pipes (top and bottom) with a gap the bird has to fly through.
 /// </summary>
-public class Pipe(float x, float gapY)
+public class Pipe(int number, float x, float gapY)
 {
+    public int Number { get; } = number;           // 1st pipe of the run = 1, next = 2, ... (shown on screen)
     public float X { get; private set; } = x;      // left edge
     public float GapY { get; } = gapY;             // centre of the gap
     public bool Passed { get; set; }               // already counted towards the score?

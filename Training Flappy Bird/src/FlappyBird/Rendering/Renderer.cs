@@ -8,6 +8,12 @@ using Raylib_cs;
 namespace FlappyBird.Rendering;
 
 /// <summary>
+/// The text shown in the top and bottom bars. Progress (0..1) fills a bar in the bottom middle; null hides it.
+/// Kept as plain strings so the Renderer doesn't need to know about Population.
+/// </summary>
+public record Hud(string TopLeft, string TopRight, string BottomLeft, string BottomRight, float? Progress = null);
+
+/// <summary>
 /// Draws the world with Raylib. Kept separate from Game/ so the game can run without a window.
 /// </summary>
 public static class Renderer
@@ -16,18 +22,21 @@ public static class Renderer
     private static readonly Color PipeGreen = new(60, 170, 70, 255);
     private static readonly Color PipeEdge = new(30, 100, 40, 255);
     private static readonly Color BirdColor = new(255, 160, 40, 200); // slightly see-through so overlapping AI birds are visible
+    private static readonly Color BarBackground = new(0, 0, 0, 140);
+    private static readonly Color ProgressFill = new(255, 200, 60, 255);
+    private static readonly Color PassedNumber = new(255, 255, 255, 110);
 
-    /// <param name="hud">Lines of text to show top-left, e.g. score, or generation/alive/best for the AI.</param>
-    public static void Draw(World world, IEnumerable<Bird> birds, params string[] hud)
+    private const int BarHeight = 40;
+    private const int HudFontSize = 24;
+    private const int PipeNumberFontSize = 28;
+    private const int Padding = 15;
+
+    public static void Draw(World world, IEnumerable<Bird> birds, Hud hud)
     {
         Raylib.ClearBackground(Sky);
 
         foreach (var pipe in world.Pipes)
-        {
-            int x = (int)pipe.X, w = (int)World.PipeWidth;
-            DrawPipe(x, 0, w, (int)pipe.GapTop);
-            DrawPipe(x, (int)pipe.GapBottom, w, World.Height - (int)pipe.GapBottom);
-        }
+            DrawPipe(pipe);
 
         foreach (var bird in birds.Where(b => b.IsAlive))
         {
@@ -36,13 +45,55 @@ public static class Renderer
             Raylib.DrawCircle((int)World.BirdX + 7, (int)bird.Y - 5, 2, Color.Black);
         }
 
-        for (int i = 0; i < hud.Length; i++)
-            Raylib.DrawText(hud[i], 15, 15 + i * 30, 26, Color.Black);
+        DrawBars(hud);
     }
 
-    private static void DrawPipe(int x, int y, int w, int h)
+    private static void DrawPipe(Pipe pipe)
+    {
+        int x = (int)pipe.X, w = (int)World.PipeWidth;
+        int gapTop = (int)pipe.GapTop, gapBottom = (int)pipe.GapBottom;
+
+        DrawPipeRect(x, 0, w, gapTop);
+        DrawPipeRect(x, gapBottom, w, World.Height - gapBottom);
+
+        // The pipe's number, just below the gap on the bottom pipe. Faded once the birds are past it.
+        string label = pipe.Number.ToString();
+        int textX = x + (w - Raylib.MeasureText(label, PipeNumberFontSize)) / 2;
+        Raylib.DrawText(label, textX, gapBottom + 10, PipeNumberFontSize, pipe.Passed ? PassedNumber : Color.White);
+    }
+
+    private static void DrawPipeRect(int x, int y, int w, int h)
     {
         Raylib.DrawRectangle(x, y, w, h, PipeGreen);
         Raylib.DrawRectangleLines(x, y, w, h, PipeEdge);
     }
+
+    private static void DrawBars(Hud hud)
+    {
+        int textOffset = (BarHeight - HudFontSize) / 2;
+        int bottomY = World.Height - BarHeight;
+
+        // Top bar
+        Raylib.DrawRectangle(0, 0, World.Width, BarHeight, BarBackground);
+        Raylib.DrawText(hud.TopLeft, Padding, textOffset, HudFontSize, Color.White);
+        DrawTextRight(hud.TopRight, textOffset);
+
+        // Bottom bar
+        Raylib.DrawRectangle(0, bottomY, World.Width, BarHeight, BarBackground);
+        Raylib.DrawText(hud.BottomLeft, Padding, bottomY + textOffset, HudFontSize, Color.White);
+        DrawTextRight(hud.BottomRight, bottomY + textOffset);
+
+        if (hud.Progress is float progress)
+        {
+            const int barWidth = 220, barHeight = 14;
+            int bx = (World.Width - barWidth) / 2;
+            int by = bottomY + (BarHeight - barHeight) / 2;
+            Raylib.DrawRectangle(bx, by, barWidth, barHeight, new Color(255, 255, 255, 60));
+            Raylib.DrawRectangle(bx, by, (int)(barWidth * Math.Clamp(progress, 0f, 1f)), barHeight, ProgressFill);
+            Raylib.DrawRectangleLines(bx, by, barWidth, barHeight, Color.White);
+        }
+    }
+
+    private static void DrawTextRight(string text, int y) =>
+        Raylib.DrawText(text, World.Width - Padding - Raylib.MeasureText(text, HudFontSize), y, HudFontSize, Color.White);
 }

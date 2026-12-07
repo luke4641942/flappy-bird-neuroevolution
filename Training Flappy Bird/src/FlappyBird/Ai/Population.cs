@@ -13,6 +13,14 @@ public class Population
     public int Generation { get; private set; } = 0;
     public double BestScore { get; private set; } = 0;
     public int Size { get; }
+    public IEnumerable<Bird> Birds => BirdBrainPairs.Select(pair => pair.Bird); // read-only view for drawing
+
+    // ---- Claude added: pipe limit (curriculum) + current score ----
+    public int PipeLimit { get; private set; } = 100;       // a generation ends early if a bird reaches this many pipes
+    private const int PipeLimitStep = 100;                  // how much the limit rises each time
+    private const int SurvivorsToRaiseLimit = 10;           // this many birds alive at the limit = level too easy
+    public int CurrentScore => BirdBrainPairs.Max(pair => pair.Bird.Score); // best pipes passed this generation
+    public int AliveCount => BirdBrainPairs.Count(pair => pair.Bird.IsAlive);
 
     public Population(int size)
     {
@@ -36,8 +44,16 @@ public class Population
 
     public bool AllDead() => BirdBrainPairs.All(pair => !pair.Bird.IsAlive);
 
+    /// <summary>Claude added: the generation is finished when everyone is dead OR a living bird hits the pipe limit.</summary>
+    public bool GenerationOver() => AllDead() || BirdBrainPairs.Any(pair => pair.Bird.IsAlive && pair.Bird.Score >= PipeLimit);
+
     public void NextGeneration()
     {
+        BestScore = Math.Max(BestScore, BirdBrainPairs.Max(pair => pair.Bird.Score));
+
+        // Claude added: if lots of birds survived to the limit, the level is too easy, so raise it
+        if (AliveCount >= SurvivorsToRaiseLimit) PipeLimit += PipeLimitStep;
+
         // 1. Rank the birds on survival time 
         List<BirdBrain> ranked = BirdBrainPairs.OrderByDescending(pair => pair.Bird.TimeAlive).ToList();
 

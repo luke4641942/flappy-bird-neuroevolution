@@ -30,6 +30,7 @@ public class World
 
     private readonly Random _random;
     private readonly List<Pipe> _pipes = [];
+    private int _pipesSpawned;
     public IReadOnlyList<Pipe> Pipes => _pipes;
 
     /// <summary>Pass a seed to get the same pipe layout every time (handy for comparing AI generations fairly).</summary>
@@ -42,6 +43,7 @@ public class World
     public void Reset()
     {
         _pipes.Clear();
+        _pipesSpawned = 0;
         SpawnPipe(Width + 100);
     }
 
@@ -75,6 +77,6 @@ public class World
     {
         float min = GapMargin + GapSize / 2;
         float max = Height - GapMargin - GapSize / 2;
-        _pipes.Add(new Pipe(x, min + (float)_random.NextDouble() * (max - min)));
+        _pipes.Add(new Pipe(++_pipesSpawned, x, min + (float)_random.NextDouble() * (max - min)));
     }
 }

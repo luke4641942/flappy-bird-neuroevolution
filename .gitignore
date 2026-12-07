@@ -15,3 +15,7 @@ obj/
 !.vscode/tasks.json
 
 !**/docs/images/*.png
+
+## Raw screen recordings (converted GIFs live in docs/images)
+*.mov
+*.mp4
