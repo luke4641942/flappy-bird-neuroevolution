@@ -1,3 +1,8 @@
+// ============================================================
+//                      CLAUDE WRITTEN
+// ============================================================
+
+using FlappyBird.Game;
 using Raylib_cs;
 
 namespace FlappyBird.Rendering;
@@ -7,14 +12,37 @@ namespace FlappyBird.Rendering;
 /// </summary>
 public static class Renderer
 {
-    // TODO: Draw(World world, IEnumerable<Bird> birds, Population? population):
-    //   sky background, pipes as rectangles, each live bird as a circle,
-    //   and a HUD with generation, birds alive and best score (Raylib.DrawText)
+    private static readonly Color Sky = new(135, 206, 235, 255);
+    private static readonly Color PipeGreen = new(60, 170, 70, 255);
+    private static readonly Color PipeEdge = new(30, 100, 40, 255);
+    private static readonly Color BirdColor = new(255, 160, 40, 200); // slightly see-through so overlapping AI birds are visible
 
-    public static void DrawPlaceholder()
+    /// <param name="hud">Lines of text to show top-left, e.g. score, or generation/alive/best for the AI.</param>
+    public static void Draw(World world, IEnumerable<Bird> birds, params string[] hud)
     {
-        Raylib.ClearBackground(new Color(135, 206, 235, 255));
-        Raylib.DrawCircle(150, 300, 15, Color.Orange);
-        Raylib.DrawText("Raylib works! Now build Game/", 20, 20, 24, Color.Black);
+        Raylib.ClearBackground(Sky);
+
+        foreach (var pipe in world.Pipes)
+        {
+            int x = (int)pipe.X, w = (int)World.PipeWidth;
+            DrawPipe(x, 0, w, (int)pipe.GapTop);
+            DrawPipe(x, (int)pipe.GapBottom, w, World.Height - (int)pipe.GapBottom);
+        }
+
+        foreach (var bird in birds.Where(b => b.IsAlive))
+        {
+            Raylib.DrawCircle((int)World.BirdX, (int)bird.Y, World.BirdRadius, BirdColor);
+            Raylib.DrawCircle((int)World.BirdX + 6, (int)bird.Y - 5, 4, Color.White); // eye
+            Raylib.DrawCircle((int)World.BirdX + 7, (int)bird.Y - 5, 2, Color.Black);
+        }
+
+        for (int i = 0; i < hud.Length; i++)
+            Raylib.DrawText(hud[i], 15, 15 + i * 30, 26, Color.Black);
+    }
+
+    private static void DrawPipe(int x, int y, int w, int h)
+    {
+        Raylib.DrawRectangle(x, y, w, h, PipeGreen);
+        Raylib.DrawRectangleLines(x, y, w, h, PipeEdge);
     }
 }

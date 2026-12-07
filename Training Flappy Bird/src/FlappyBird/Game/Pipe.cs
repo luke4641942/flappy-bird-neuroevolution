@@ -1,13 +1,30 @@
+// ============================================================
+//                      CLAUDE WRITTEN
+// ============================================================
+
 namespace FlappyBird.Game;
 
 /// <summary>
 /// One pair of pipes (top and bottom) with a gap the bird has to fly through.
 /// </summary>
-public class Pipe
+public class Pipe(float x, float gapY)
 {
-    // TODO: properties: X (left edge), GapY (centre of the gap), Passed (has the bird already scored this pipe?)
+    public float X { get; private set; } = x;      // left edge
+    public float GapY { get; } = gapY;             // centre of the gap
+    public bool Passed { get; set; }               // already counted towards the score?
 
-    // TODO: Update(float dt): move left by World.PipeSpeed * dt
+    public float Right => X + World.PipeWidth;
+    public float GapTop => GapY - World.GapSize / 2;
+    public float GapBottom => GapY + World.GapSize / 2;
 
-    // TODO: Hits(Bird bird): true if the bird overlaps the top or bottom pipe
+    public void Update(float dt) => X -= World.PipeSpeed * dt;
+
+    /// <summary>True if the bird (a circle) overlaps the top or bottom pipe (rectangles).</summary>
+    public bool Hits(Bird bird)
+    {
+        float r = World.BirdRadius;
+        bool overlapsHorizontally = World.BirdX + r > X && World.BirdX - r < Right;
+        bool outsideGap = bird.Y - r < GapTop || bird.Y + r > GapBottom;
+        return overlapsHorizontally && outsideGap;
+    }
 }

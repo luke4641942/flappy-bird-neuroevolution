@@ -16,7 +16,7 @@ Why not backprop? Backprop needs a "correct answer" for every output. Here there
 
 ## Tasks
 
-- [ ] **Stage 1: playable game.** `Game/` (Bird, Pipe, World) plus `Rendering/Renderer.cs`. Play it with Space.
+- [x] **Stage 1: playable game.** `Game/` (Bird, Pipe, World) plus `Rendering/Renderer.cs`. Play it with Space.
 - [ ] **Stage 2: one brain.** `Ai/Brain.cs`. Hook a random `Mlp` up to a bird and watch it flap badly.
 - [ ] **Stage 3: evolution.** `Ai/Population.cs`. Many birds, fitness, selection, mutation, generations.
 - [ ] **Stage 4: speed and polish.** Fast-forward / headless training, save the best brain, plot best score per generation.
