@@ -5,14 +5,16 @@ A population of 100 birds teaches itself to play a flappy-bird-style game by **e
 <!-- VIDEOS: save the GIFs to "Training Flappy Bird/docs/images/" with these names and they appear here automatically. -->
 <table>
   <tr>
-    <th>First 30 seconds: random brains</th>
-    <th>Last 30 seconds: after training</th>
+    <th>Generation 1: random brains</th>
+    <th>After ~30 minutes of training</th>
   </tr>
   <tr>
     <td><img src="Training%20Flappy%20Bird/docs/images/training_start.gif" alt="Generation 1: birds with random brains crash almost immediately" width="400"></td>
     <td><img src="Training%20Flappy%20Bird/docs/images/training_end.gif" alt="After training: birds fly through pipe after pipe" width="400"></td>
   </tr>
 </table>
+
+> **About the clips:** the right-hand clip was recorded after about **30 minutes** of training in real time, at generation 12, with birds past pipe 338 and the training cap risen from 100 to 400. Nothing is optimised: every bird's brain runs on my hand-written scalar autograd engine (one object per number, no tensors, no GPU), the game runs at normal speed with no fast-forward, and the evolution settings haven't been tuned. A tensor library or headless fast-forward would train in a fraction of the time.
 
 ## Highlights
 
