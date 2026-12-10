@@ -68,6 +68,25 @@ public static class Renderer
         Raylib.DrawRectangleLines(x, y, w, h, PipeEdge);
     }
 
+    /// <summary>A dimmed screen with a centred box: a big title, then smaller lines of text.</summary>
+    public static void DrawBanner(string title, params string[] lines)
+    {
+        const int titleSize = 44, lineSize = 22, lineGap = 34, boxPadding = 30;
+        int boxWidth = Math.Max(Raylib.MeasureText(title, titleSize),
+                                lines.Length == 0 ? 0 : lines.Max(l => Raylib.MeasureText(l, lineSize))) + boxPadding * 2;
+        int boxHeight = titleSize + 20 + lines.Length * lineGap + boxPadding * 2;
+        int bx = (World.Width - boxWidth) / 2, by = (World.Height - boxHeight) / 2;
+
+        Raylib.DrawRectangle(0, 0, World.Width, World.Height, new Color(0, 0, 0, 150));
+        Raylib.DrawRectangle(bx, by, boxWidth, boxHeight, new Color(25, 35, 45, 235));
+        Raylib.DrawRectangleLines(bx, by, boxWidth, boxHeight, ProgressFill);
+
+        Raylib.DrawText(title, (World.Width - Raylib.MeasureText(title, titleSize)) / 2, by + boxPadding, titleSize, ProgressFill);
+        for (int i = 0; i < lines.Length; i++)
+            Raylib.DrawText(lines[i], (World.Width - Raylib.MeasureText(lines[i], lineSize)) / 2,
+                            by + boxPadding + titleSize + 20 + i * lineGap, lineSize, Color.White);
+    }
+
     private static void DrawBars(Hud hud)
     {
         int textOffset = (BarHeight - HudFontSize) / 2;

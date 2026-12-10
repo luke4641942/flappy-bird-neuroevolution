@@ -42,7 +42,15 @@ Backprop needs a correct answer for every output, and this game doesn't have one
 5. **Repeat.**
 
 ### Training cap
-A trained bird can fly forever, which would freeze evolution. So a generation also ends when a bird reaches a **training cap** of pipes. The cap starts at 100 and rises by 100 whenever 10 or more birds survive to it. The challenge grows as the birds improve, which is a simple form of *curriculum learning*.
+A trained bird can fly forever, which would freeze evolution. So a generation also ends when a bird reaches a **training cap** of pipes. The cap starts at 100 and doubles (200, 400, 800…, up to a maximum of 10,000) whenever 10 or more birds survive to it. The challenge grows as the birds improve, which is a simple form of *curriculum learning*.
+
+## One million pipes
+
+<p align="center">
+  <img src="docs/images/one_million.gif" alt="Victory lap: the saved brain's bird crossing pipe 1,000,000" width="480">
+</p>
+
+The saved champion brain took **27 generations** of training and was only ever trained up to the **10,000-pipe** training cap. In the victory lap (one bird, no cap, on a random course it had never seen) it flew past **1,000,000 pipes**, 100× further than it was trained for. A pipe passes every 1.5 seconds of game time, so that's over **17 days of non-stop flying without a single mistake**. The run was fast-forwarded with the speed keys, then slowed to 1x to record the crossing.
 
 ## Results
 
@@ -78,7 +86,11 @@ This is a learning project, so I want to be clear about the split:
 Requires the .NET 10 SDK. From the repo root:
 
 ```sh
-dotnet run --project "Training Flappy Bird/src/FlappyBird"
+# Train: press 1-4 to change speed (1x, 10x, 100x, MAX). Every new record is saved to best_brain.json
+dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird"
+
+# Victory lap: one bird flies with the saved best brain and no cap. Press R for a new course
+dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird" -- victory
 ```
 
 ## Project layout
@@ -97,7 +109,7 @@ src/FlappyBird/
 - [x] Neural network brain
 - [x] Evolution: fitness, elitism, mutation
 - [x] Training cap that rises as birds improve
-- [ ] Fast-forward key to train faster than real time
-- [ ] Save the best brain to a file, plus a "watch mode" that loads and plays it
+- [x] Speed keys (1x / 10x / 100x / MAX) to train faster than real time
+- [x] Save the best brain to a file, plus a victory lap mode that loads and plays it
 - [ ] Chart of best score per generation
 - [ ] Compare against reinforcement learning (backprop-based) on the same game

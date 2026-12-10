@@ -17,10 +17,17 @@ public class Population
 
     // ---- Claude added: pipe limit (curriculum) + current score ----
     public int PipeLimit { get; private set; } = 100;       // a generation ends early if a bird reaches this many pipes
-    private const int PipeLimitStep = 100;                  // how much the limit rises each time
+    private const int MaxPipeLimit = 10000;                 // the limit doubles each time, but never past this
     private const int SurvivorsToRaiseLimit = 10;           // this many birds alive at the limit = level too easy
     public int CurrentScore => BirdBrainPairs.Max(pair => pair.Bird.Score); // best pipes passed this generation
     public int AliveCount => BirdBrainPairs.Count(pair => pair.Bird.IsAlive);
+
+    // ---- Claude added: remember the best brain ever seen, so it can be saved to a file ----
+    public Brain? BestBrain { get; private set; }
+    public int BestBrainGeneration { get; private set; }
+
+    /// <summary>Claude added: true once 10+ birds reach the maximum cap: the game is solved, so training stops.</summary>
+    public bool TrainingComplete { get; private set; }
 
     public Population(int size)
     {
@@ -49,10 +56,21 @@ public class Population
 
     public void NextGeneration()
     {
-        BestScore = Math.Max(BestScore, BirdBrainPairs.Max(pair => pair.Bird.Score));
+        // Claude added: if this generation's champion beat the record, keep a copy of its brain
+        var champion = BirdBrainPairs.OrderByDescending(pair => pair.Bird.Score).ThenByDescending(pair => pair.Bird.TimeAlive).First();
+        if (champion.Bird.Score > BestScore || BestBrain is null)
+        {
+            BestScore = champion.Bird.Score;
+            BestBrain = champion.Brain.Clone();
+            BestBrainGeneration = Generation;
+        }
 
         // Claude added: if lots of birds survived to the limit, the level is too easy, so raise it
-        if (AliveCount >= SurvivorsToRaiseLimit) PipeLimit += PipeLimitStep;
+        if (AliveCount >= SurvivorsToRaiseLimit)
+        {
+            if (PipeLimit >= MaxPipeLimit) TrainingComplete = true;                // already at the max and still too easy: solved
+            else PipeLimit = Math.Min(PipeLimit * 2, MaxPipeLimit);               // 100, 200, 400 ... 6400, 10000
+        }
 
         // 1. Rank the birds on survival time 
         List<BirdBrain> ranked = BirdBrainPairs.OrderByDescending(pair => pair.Bird.TimeAlive).ToList();

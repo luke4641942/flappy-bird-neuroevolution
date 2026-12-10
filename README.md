@@ -16,9 +16,18 @@ A population of 100 birds teaches itself to play a flappy-bird-style game by **e
 
 > **About the clips:** the right-hand clip was recorded after about **30 minutes** of training in real time, at generation 12, with birds past pipe 338 and the training cap risen from 100 to 400. Nothing is optimised: every bird's brain runs on my hand-written scalar autograd engine (one object per number, no tensors, no GPU), the game runs at normal speed with no fast-forward, and the evolution settings haven't been tuned. A tensor library or headless fast-forward would train in a fraction of the time.
 
+## One million pipes
+
+<p align="center">
+  <img src="Training%20Flappy%20Bird/docs/images/one_million.gif" alt="Victory lap: the saved brain's bird crossing pipe 1,000,000" width="480">
+</p>
+
+The saved champion brain took **27 generations** of training and was only ever trained up to the **10,000-pipe** training cap. In the victory lap (one bird, no cap, on a random course it had never seen) it flew past **1,000,000 pipes**, 100× further than it was trained for. A pipe passes every 1.5 seconds of game time, so that's over **17 days of non-stop flying without a single mistake**. The run was fast-forwarded with the speed keys, then slowed to 1x to record the crossing.
+
 ## Highlights
 
 - **Neuroevolution:** each bird has a 4 → 6 → 1 neural network. Every generation, the best 10% survive unchanged and the rest are mutated copies of them. No gradients are needed, only a survival score.
+- **Generalises far beyond its training:** trained for 27 generations up to a 10,000-pipe cap, the best brain then flew **1,000,000+ pipes** on an unseen course.
 - **Learns fast:** in a headless test run, the best bird went from crashing after **3.7 s** with a random brain to flying the full **2-minute** test limit by **generation 14**.
 - **A training cap that rises with skill:** a generation ends when a bird reaches the cap. The cap rises whenever 10+ birds reach it, so the challenge grows as the birds improve (simple curriculum learning).
 - **Built on my own engine:** the networks are made of the `Value`, `Neuron`, `Layer` and `Mlp` classes I wrote in [Learning Micrograd](Learning%20Micrograd/).
