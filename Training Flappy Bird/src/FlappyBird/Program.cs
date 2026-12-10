@@ -8,19 +8,27 @@ using FlappyBird.Game;
 using FlappyBird.Rendering;
 using Raylib_cs;
 
-// Two modes:
-//   dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird"              -> train (saves best_brain.json)
-//   dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird" -- victory   -> victory lap with the saved brain
+// Three ways to run:
+//   dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird"                     -> train (saves latest_brain.json)
+//   dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird" -- victory          -> victory lap: the fully trained champion
+//   dotnet run -c Release --project "Training Flappy Bird/src/FlappyBird" -- victory latest   -> victory lap: your latest training run
 bool victoryLap = args.Contains("victory");
+bool useLatest = args.Contains("latest");
+string brainPath = useLatest ? BrainFile.LatestPath : BrainFile.ChampionPath;
 
-if (victoryLap && !File.Exists(BrainFile.DefaultPath))
+if (victoryLap && !File.Exists(brainPath))
 {
-    Console.WriteLine($"No saved brain yet at {BrainFile.DefaultPath}. Train first (run without 'victory').");
+    Console.WriteLine(useLatest
+        ? $"No training run saved yet at {brainPath}. Train first (run without 'victory')."
+        : $"Champion brain missing at {brainPath}. Restore it with git, or train and use 'victory latest'.");
     return;
 }
 
-Raylib.InitWindow(World.Width, World.Height, victoryLap ? "Victory Lap" : "Training Flappy Bird");
+// The victory lap has a brain panel on the right; training doesn't (100 brains don't fit in one panel)
+Raylib.InitWindow(victoryLap ? World.Width + BrainView.PanelWidth : World.Width, World.Height, victoryLap ? "Victory Lap" : "Training Flappy Bird");
 Raylib.SetTargetFPS(60);
+
+bool showMap = true; // victory lap: M toggles the decision map (green sky where the brain would flap)
 
 if (victoryLap) RunVictoryLap();
 else RunTraining();
@@ -33,9 +41,9 @@ void RunTraining()
     var world = new World();
     var population = new Population(100);
     var speed = new SpeedControl();
-    string path = BrainFile.DefaultPath;
-    int savedScore = BrainFile.SavedScore(path); // only overwrite the file when we beat what's already saved
-    string lastSave = savedScore >= 0 ? $"Saved record {savedScore}" : "No brain saved yet";
+    string path = BrainFile.LatestPath; // never the champion: that one stays as committed
+    int savedScore = -1;                // this run's record so far; the first generation always saves
+    string lastSave = "Nothing saved yet this run";
 
     while (!Raylib.WindowShouldClose())
     {
@@ -77,8 +85,8 @@ void RunTraining()
             Renderer.DrawBanner("TRAINING COMPLETE",
                 $"10+ birds flew all {population.PipeLimit:N0} pipes in generation {population.Generation - 1}",
                 lastSave,
-                "Close this window, then run the victory lap:",
-                "dotnet run -c Release --project \"Training Flappy Bird/src/FlappyBird\" -- victory");
+                "Close this window, then fly the bird you just trained:",
+                "dotnet run -c Release --project \"Training Flappy Bird/src/FlappyBird\" -- victory latest");
         Raylib.EndDrawing();
     }
 }
@@ -86,7 +94,8 @@ void RunTraining()
 
 void RunVictoryLap()
 {
-    var (brain, info) = BrainFile.Load(BrainFile.DefaultPath);
+    var (brain, info) = BrainFile.Load(brainPath);
+    string who = useLatest ? "Latest training" : "Champion";
     var world = new World();
     var bird = new Bird();
     var speed = new SpeedControl();
@@ -94,6 +103,7 @@ void RunVictoryLap()
     while (!Raylib.WindowShouldClose())
     {
         // R = new run on a fresh random course
+        if (Raylib.IsKeyPressed(KeyboardKey.M)) showMap = !showMap;
         if (Raylib.IsKeyPressed(KeyboardKey.R))
         {
             world.Reset();
@@ -111,9 +121,11 @@ void RunVictoryLap()
         Raylib.BeginDrawing();
         Renderer.Draw(world, [bird], new Hud(
             TopLeft:     $"Victory lap   Speed {speed.Label}  [1-4]",
-            TopRight:    $"Brain: gen {info.Generation}, trained to {info.Score}",
+            TopRight:    $"{who}: gen {info.Generation}, trained to {info.Score}",
             BottomLeft:  bird.IsAlive ? $"Score {bird.Score}" : $"Crashed at {bird.Score}!",
-            BottomRight: "R = new run"));
+            BottomRight: "R = new run"),
+            underPipes: showMap ? () => BrainView.DrawDecisionMap(brain, bird, world) : null);
+        BrainView.DrawPanel(new Population.BirdBrain(bird, brain), world, $"{who} brain", $"generation {info.Generation}", showMap);
         Raylib.EndDrawing();
     }
 }

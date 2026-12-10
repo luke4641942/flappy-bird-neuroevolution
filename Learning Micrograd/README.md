@@ -4,6 +4,16 @@ A from-scratch C# rebuild of [micrograd](https://github.com/karpathy/micrograd):
 
 All code is written by hand (except the initial setup) to learn core neural network theory and test my understanding in this sandbox. It's also a chance to brush up on C# at the same time.
 
+## Watch backprop happen
+
+![Gradients flowing backwards through the neuron](docs/images/gradient_flow.png)
+
+```sh
+dotnet run --project "Learning Micrograd/src/GradientFlow"   # from the repo root. Space = pause, Right arrow = step, R = restart
+```
+
+This animates the lecture's single neuron, `o = tanh(x1*w1 + x2*w2 + b)`, built with my `Value` class. After the forward pass it calls each node's real `Backward()` one at a time, so you can watch each gradient being passed back to the inputs, with the maths for each step written underneath. (The animation app was written by Claude; the engine it runs is mine.)
+
 ## Learning Tasks
 
 - [x] Set up workspace and repo
@@ -123,16 +133,22 @@ The lecture builds micrograd in Python in a Jupyter notebook, so every part of t
 | `MlpExample` | One forward pass through a 3 → 4 → 4 → 1 network |
 | `Training` | Trains the network with gradient descent and prints the loss |
 
-Then run:
+Then run, from the repo root:
 
 ```sh
-dotnet run --project src/NeuralNetworks
+dotnet run --project "Learning Micrograd/src/NeuralNetworks"
 ```
 
 Run the tests:
 
 ```sh
-dotnet test tests/NeuralNetworks.Tests
+dotnet test "Learning Micrograd/tests/NeuralNetworks.Tests"
+```
+
+Watch backprop animated (see the top of this page):
+
+```sh
+dotnet run --project "Learning Micrograd/src/GradientFlow"   # Space = pause, Right arrow = step, R = restart
 ```
 
 In VS Code, you can also use **Terminal > Run Task... > dotnet test**.
@@ -146,6 +162,7 @@ src/NeuralNetworks/
   Experiments/      One file per section of the lecture
   Visualization/    GraphDrawer: draws computation graphs with Graphviz
   Program.cs        Chooses which experiment to run
+src/GradientFlow/   Animated backprop through one neuron (Raylib, Claude written)
 tests/NeuralNetworks.Tests/   Automated unit tests
 docs/images/                  Images used in this README
 ```

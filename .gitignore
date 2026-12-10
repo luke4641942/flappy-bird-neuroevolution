@@ -19,3 +19,6 @@ obj/
 ## Raw screen recordings (converted GIFs live in docs/images)
 *.mov
 *.mp4
+
+## Brain saved by your own training runs (the committed champion is champion_brain.json)
+latest_brain.json

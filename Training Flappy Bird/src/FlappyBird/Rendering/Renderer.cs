@@ -31,9 +31,11 @@ public static class Renderer
     private const int PipeNumberFontSize = 28;
     private const int Padding = 15;
 
-    public static void Draw(World world, IEnumerable<Bird> birds, Hud hud)
+    /// <summary>underPipes (optional) draws on the sky before the pipes, e.g. the decision map.</summary>
+    public static void Draw(World world, IEnumerable<Bird> birds, Hud hud, Action? underPipes = null)
     {
         Raylib.ClearBackground(Sky);
+        underPipes?.Invoke();
 
         foreach (var pipe in world.Pipes)
             DrawPipe(pipe);
@@ -47,6 +49,7 @@ public static class Renderer
 
         DrawBars(hud);
     }
+
 
     private static void DrawPipe(Pipe pipe)
     {

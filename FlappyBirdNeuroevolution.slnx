@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Learning Micrograd/" />
   <Folder Name="/Learning Micrograd/src/">
+    <Project Path="Learning Micrograd/src/GradientFlow/GradientFlow.csproj" />
     <Project Path="Learning Micrograd/src/NeuralNetworks/NeuralNetworks.csproj" />
   </Folder>
   <Folder Name="/Learning Micrograd/tests/">

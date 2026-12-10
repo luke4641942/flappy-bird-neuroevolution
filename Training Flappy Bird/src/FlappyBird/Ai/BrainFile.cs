@@ -16,8 +16,11 @@ public static class BrainFile
     /// <summary>What's stored in the file: the weights plus where they came from.</summary>
     public record SavedBrain(int Score, int Generation, DateTime SavedAt, double[] Weights);
 
-    /// <summary>best_brain.json in the FlappyBird project folder, wherever you run the program from.</summary>
-    public static string DefaultPath { get; } = Path.Combine(FindProjectFolder(), "best_brain.json");
+    /// <summary>The fully trained bird (27 generations, flew 1,000,000+ pipes). Committed to the repo; training never writes it.</summary>
+    public static string ChampionPath { get; } = Path.Combine(FindProjectFolder(), "champion_brain.json");
+
+    /// <summary>The best brain from your most recent training run. Rewritten by every run; git-ignored.</summary>
+    public static string LatestPath { get; } = Path.Combine(FindProjectFolder(), "latest_brain.json");
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
@@ -44,10 +47,6 @@ public static class BrainFile
 
         return (brain, saved);
     }
-
-    /// <summary>The saved brain's score, or -1 if there's no file yet (so anything beats it).</summary>
-    public static int SavedScore(string path) =>
-        File.Exists(path) ? JsonSerializer.Deserialize<SavedBrain>(File.ReadAllText(path))?.Score ?? -1 : -1;
 
     // The program runs from bin/<config>/net10.0/, so walk up until we find the .csproj.
     private static string FindProjectFolder()
