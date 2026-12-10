@@ -6,7 +6,7 @@ All code is written by hand (except the initial setup) to learn core neural netw
 
 ## Watch backprop happen
 
-![Gradients flowing backwards through the neuron](docs/images/gradient_flow.png)
+![Gradients flowing backwards through the neuron](docs/images/gradient_flow.gif)
 
 ```sh
 dotnet run --project "Learning Micrograd/src/GradientFlow"   # from the repo root. Space = pause, Right arrow = step, R = restart

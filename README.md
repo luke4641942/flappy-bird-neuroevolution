@@ -52,7 +52,7 @@ Before this project I rebuilt Andrej Karpathy's [micrograd](https://github.com/k
 - **Watch it happen:** `GradientFlow` builds the lecture's neuron with my `Value` class and calls each node's real `Backward()` one step at a time, showing each gradient as it's passed back.
 
 <p>
-  <img src="Learning%20Micrograd/docs/images/gradient_flow.png" alt="Gradients flowing backwards through a single neuron, each node showing its data and gradient, with the maths for the current step underneath">
+  <img src="Learning%20Micrograd/docs/images/gradient_flow.gif" alt="Gradients flowing backwards through a single neuron, each node showing its data and gradient, with the maths for the current step underneath">
 </p>
 
 **[Full write-up: the engine, training loop and Python → C# notes →](Learning%20Micrograd/)**

@@ -73,7 +73,11 @@ class GradientFlow
     private string _caption = "", _detail = "";
     private bool _paused;
 
-    public GradientFlow() => Restart();
+    public GradientFlow()
+    {
+        Fonts.Load();
+        Restart();
+    }
 
     // ------------------------------------------------------------------ the neuron
 
@@ -231,9 +235,9 @@ class GradientFlow
     public void Draw()
     {
         Raylib.ClearBackground(Background);
-        Raylib.DrawText("Backpropagation through one neuron:  o = tanh(x1*w1 + x2*w2 + b)", 40, 28, 28, Ink);
-        Raylib.DrawText("Built and run with the Value class from Learning Micrograd. Each step calls that node's real Backward().",
-                        40, 66, 18, Muted);
+        Fonts.Draw("Backpropagation through one neuron:  o = tanh(x1*w1 + x2*w2 + b)", 40, 24, 30, Ink, bold: true);
+        Fonts.Draw("Built and run with the Value class from Learning Micrograd. Each step calls that node's real Backward().",
+                   40, 66, 18, Muted);
 
         foreach (var (child, parent) in _edges) DrawEdge(child, parent);
         foreach (var v in _nodes) DrawNode(v);
@@ -241,11 +245,11 @@ class GradientFlow
         // Caption box
         Raylib.DrawRectangleRounded(new Rectangle(40, 530, Width - 80, 84), 0.25f, 8, Color.White);
         Raylib.DrawRectangleRoundedLinesEx(new Rectangle(40, 530, Width - 80, 84), 0.25f, 8, 1.5f, BoxOutline);
-        Raylib.DrawText(_caption, 60, 544, 24, Ink);
-        Raylib.DrawText(_detail, 60, 580, 20, _phase == Phase.Backward ? GradRed : Muted);
+        Fonts.Draw(_caption, 60, 541, 23, Ink, bold: true);
+        Fonts.Draw(_detail, 60, 578, 20, _phase == Phase.Backward ? GradRed : Muted);
 
         string keys = _paused ? "PAUSED   Space resume   Right step   R restart" : "Space pause   Right step   R restart";
-        Raylib.DrawText(keys, Width - 40 - Raylib.MeasureText(keys, 16), 100, 16, _paused ? Hot : Muted);
+        Fonts.Draw(keys, Width - 40 - Fonts.Measure(keys, 16), 98, 16, _paused ? Hot : Muted);
     }
 
     private bool Visible(Value v) => _phase != Phase.Forward || _column[v] < _columnsShown;
@@ -298,8 +302,8 @@ class GradientFlow
             Raylib.DrawLineEx(c with { X = c.X + OpRadius }, p with { X = p.X - BoxW / 2 }, 2, Raylib.Fade(EdgeGrey, alpha));
             Raylib.DrawCircleV(c, OpRadius, Raylib.Fade(hot ? HotFill : Color.White, alpha));
             Raylib.DrawCircleLinesV(c, OpRadius, Raylib.Fade(hot ? Hot : BoxOutline, alpha));
-            int size = v.Op.Length > 1 ? 12 : 22;
-            Raylib.DrawText(v.Op, (int)c.X - Raylib.MeasureText(v.Op, size) / 2, (int)c.Y - size / 2, size, Raylib.Fade(Ink, alpha));
+            float size = v.Op.Length > 1 ? 11 : 22;
+            Fonts.Draw(v.Op, c.X - Fonts.Measure(v.Op, size, bold: true) / 2, c.Y - size * 0.6f, size, Raylib.Fade(Ink, alpha), bold: true);
         }
 
         var box = new Rectangle(p.X - BoxW / 2, p.Y - BoxH / 2, BoxW, BoxH);
@@ -307,10 +311,58 @@ class GradientFlow
         Color outline = hot ? Hot : received ? Received : BoxOutline;
         Raylib.DrawRectangleRoundedLinesEx(box, 0.2f, 8, hot || received ? 3 : 1.5f, Raylib.Fade(outline, alpha));
 
-        int x = (int)box.X + 12, y = (int)box.Y + 8;
-        Raylib.DrawText(v.Label, x, y, 20, Raylib.Fade(Ink, alpha));
-        Raylib.DrawText(visible ? $"data {F(v.Data)}" : "data ?", x, y + 24, 18, Raylib.Fade(Ink, alpha));
+        float x = box.X + 12, y = box.Y + 6;
+        Fonts.Draw(v.Label, x, y, 19, Raylib.Fade(Ink, alpha), bold: true);
+        Fonts.Draw(visible ? $"data {F(v.Data)}" : "data ?", x, y + 24, 17, Raylib.Fade(Ink, alpha));
         if (_gradShown.Contains(v))
-            Raylib.DrawText($"grad {F(v.Grad)}", x, y + 46, 18, GradRed);
+            Fonts.Draw($"grad {F(v.Grad)}", x, y + 46, 17, GradRed, bold: true);
     }
+}
+
+
+/// <summary>
+/// A clean system font instead of Raylib's built-in pixel font. Tries Verdana (macOS / Windows), then
+/// DejaVu Sans (Linux), and falls back to the built-in font if none is found, so it still runs anywhere.
+/// </summary>
+static class Fonts
+{
+    private static Font _regular, _bold;
+
+    private static readonly string[] RegularPaths =
+    [
+        "/System/Library/Fonts/Supplemental/Verdana.ttf",
+        @"C:\Windows\Fonts\verdana.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ];
+
+    private static readonly string[] BoldPaths =
+    [
+        "/System/Library/Fonts/Supplemental/Verdana Bold.ttf",
+        @"C:\Windows\Fonts\verdanab.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ];
+
+    /// <summary>Call once, after the window is open.</summary>
+    public static void Load()
+    {
+        _regular = LoadFirst(RegularPaths);
+        _bold = LoadFirst(BoldPaths, fallback: _regular);
+    }
+
+    private static Font LoadFirst(string[] paths, Font? fallback = null)
+    {
+        var path = paths.FirstOrDefault(File.Exists);
+        if (path is null) return fallback ?? Raylib.GetFontDefault();
+
+        // Rasterise big, then let the GPU scale it down smoothly: crisp at every size we draw
+        var font = Raylib.LoadFontEx(path, 64, null, 0);
+        Raylib.SetTextureFilter(font.Texture, TextureFilter.Bilinear);
+        return font;
+    }
+
+    public static void Draw(string text, float x, float y, float size, Color colour, bool bold = false) =>
+        Raylib.DrawTextEx(bold ? _bold : _regular, text, new Vector2(x, y), size, 0, colour);
+
+    public static float Measure(string text, float size, bool bold = false) =>
+        Raylib.MeasureTextEx(bold ? _bold : _regular, text, size, 0).X;
 }
