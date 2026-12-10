@@ -4,12 +4,12 @@ A population of 100 birds teaches itself to play a flappy-bird-style game by **e
 
 ## One million pipes
 
-<!-- VIDEO: one_million_brain.gif = the victory lap past pipe 1,000,000 with the brain panel and decision map showing -->
+<!-- VIDEO: one_million_crossing.gif = the victory lap crossing pipe 1,000,000 with the brain panel and decision map showing -->
 <p align="center">
-  <img src="docs/images/one_million_brain.gif" alt="Victory lap: the champion bird flying past pipe 1,000,000, with its neural network firing live beside the game and the sky tinted green where it would flap" width="720">
+  <img src="docs/images/one_million_crossing.gif" alt="Victory lap: the champion bird crossing pipe 1,000,000, with its neural network firing live beside the game and the sky tinted green where it would flap" width="720">
 </p>
 
-The saved champion brain took **27 generations** of training and was only ever trained up to the **10,000-pipe** training cap. In the victory lap (one bird, no cap, on a random course it had never seen) it flew past **1,000,000 pipes**, 100× further than it was trained for. A pipe passes every 1.5 seconds of game time, so that's over **17 days of non-stop flying without a single mistake**. The run was fast-forwarded with the speed keys, then slowed to 1x to record it past the million mark.
+The saved champion brain took **27 generations** of training and was only ever trained up to the **10,000-pipe** training cap. In the victory lap (one bird, no cap, on a random course it had never seen) it flew past **1,000,000 pipes**, 100× further than it was trained for. A pipe passes every 1.5 seconds of game time, so that's over **17 days of non-stop flying without a single mistake**. The run was fast-forwarded with the speed keys, then slowed to 1x to record the crossing.
 
 **On the right is its brain, live:** the 4 inputs feed 6 hidden neurons, which feed the flap neuron, and each neuron lights up as it fires. The **green sky** marks everywhere this brain would flap if the bird were there. It forms a clean band just below each gap: the rule it learned, worked out from 4 numbers with no memory of the course.
 

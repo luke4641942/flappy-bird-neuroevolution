@@ -76,9 +76,9 @@ public static class BrainView
 
     /// <summary>
     /// Tints every 10x10 cell of sky where the brain would flap if the bird were in that cell
-    /// (moving at the watched bird's current speed). Call it before the pipes are drawn.
+    /// (moving at the given speed: the speed it had when it last decided). Call it before the pipes are drawn.
     /// </summary>
-    public static void DrawDecisionMap(Brain brain, Bird bird, World world)
+    public static void DrawDecisionMap(Brain brain, float velocity, World world)
     {
         const int cell = 10;
         for (int y = 0; y < World.Height; y += cell)
@@ -92,7 +92,7 @@ public static class BrainView
                     float cx = x + cell / 2f, cy = y + cell / 2f;
                     var pipe = world.Pipes.FirstOrDefault(p => p.Right > cx - World.BirdRadius);
                     flap = pipe is not null &&
-                           Forward(brain.Mlp, Inputs(cx, cy, bird.Velocity, pipe))[^1][0] > 0;
+                           Forward(brain.Mlp, Inputs(cx, cy, velocity, pipe))[^1][0] > 0;
                 }
 
                 if (flap && runStart < 0) runStart = x;
@@ -108,28 +108,32 @@ public static class BrainView
     // ---------------------------------------------------------------- brain panel
 
     /// <summary>Draws the network panel to the right of the game. featured = null shows an empty panel.</summary>
-    public static void DrawPanel(Population.BirdBrain? featured, World world, string title, string subtitle, bool mapOn)
+    /// <summary>
+    /// Draws the network panel to the right of the game.
+    /// decision = the activations from the moment the brain last decided (see Decide), so the panel
+    /// shows what the bird actually did, not a re-run on the state after it flapped.
+    /// flapGlow (0..1) keeps the flap neuron lit for a moment after a flap, so it's visible on screen.
+    /// </summary>
+    public static void DrawPanel(Mlp mlp, double[][]? decision, float flapGlow, string title, string subtitle, bool mapOn)
     {
         int left = World.Width;
         Raylib.DrawRectangle(left, 0, PanelWidth, World.Height, PanelBackground);
         Raylib.DrawText(title, left + 20, 18, 24, Text);
         Raylib.DrawText(subtitle, left + 20, 48, 16, Dim);
 
-        if (featured is null)
-        {
-            Raylib.DrawText("No bird alive", left + 20, 280, 20, Dim);
-        }
-        else
-        {
-            var (bird, brain) = featured;
-            var acts = Forward(brain.Mlp, Inputs(World.BirdX, bird.Y, bird.Velocity, world.NextPipe()));
-            DrawNetwork(brain.Mlp, acts, left);
-        }
+        if (decision is not null) DrawNetwork(mlp, decision, flapGlow, left);
 
         DrawLegend(left, mapOn);
     }
 
-    private static void DrawNetwork(Mlp mlp, double[][] acts, int left)
+    /// <summary>
+    /// Runs the brain on the bird's current state and returns every layer's activations.
+    /// Call it right before Brain.ShouldFlap, with the same state, to capture the decision being made.
+    /// </summary>
+    public static double[][] Decide(Brain brain, Bird bird, World world) =>
+        Forward(brain.Mlp, Inputs(World.BirdX, bird.Y, bird.Velocity, world.NextPipe()));
+
+    private static void DrawNetwork(Mlp mlp, double[][] acts, float flapGlow, int left)
     {
         const float top = 100, bottom = 430, radius = 14;
         float[] columnX = [left + 110, left + 215, left + 310];
@@ -173,19 +177,37 @@ public static class BrainView
         for (int i = 0; i < acts[0].Length; i++)
         {
             string name = i < InputNames.Length ? InputNames[i] : $"in {i}";
-            string value = acts[0][i].ToString("+0.00;-0.00", CultureInfo.InvariantCulture);
+            string value = Signed(acts[0][i]);
             float right = pos[0][i].X - radius - 8;
             Raylib.DrawText(name, (int)right - Raylib.MeasureText(name, 18), (int)pos[0][i].Y - 16, 18, Text);
             Raylib.DrawText(value, (int)right - Raylib.MeasureText(value, 16), (int)pos[0][i].Y + 3, 16, Dim);
         }
 
-        // The output: FLAP! when it's above 0 (the same rule as ShouldFlap)
+        // The output: FLAP! when it's above 0 (the same rule as ShouldFlap).
+        // A flap is a single 1/60 s frame, so the neuron stays lit (fading) for a moment afterwards.
         double output = acts[^1][0];
         var outPos = pos[^1][0];
-        string word = output > 0 ? "FLAP!" : "wait";
-        Raylib.DrawText(word, (int)outPos.X - Raylib.MeasureText(word, 22) / 2, (int)(outPos.Y + radius + 10), 22, output > 0 ? Fires : Dim);
-        string outValue = output.ToString("+0.00;-0.00", CultureInfo.InvariantCulture);
+        bool flapping = output > 0 || flapGlow > 0;
+        if (flapGlow > 0)
+        {
+            Raylib.DrawCircleV(outPos, radius, Raylib.Fade(Fires, flapGlow));
+            Raylib.DrawRing(outPos, radius + 3, radius + 7, 0, 360, 32, Raylib.Fade(Fires, flapGlow));
+        }
+        string word = flapping ? "FLAP!" : "wait";
+        Raylib.DrawText(word, (int)outPos.X - Raylib.MeasureText(word, 22) / 2, (int)(outPos.Y + radius + 10), 22,
+                        flapping ? Raylib.Fade(Fires, Math.Max(flapGlow, output > 0 ? 1 : 0)) : Dim);
+        string outValue = Signed(output);
         Raylib.DrawText(outValue, (int)outPos.X - Raylib.MeasureText(outValue, 16) / 2, (int)(outPos.Y + radius + 36), 16, Dim);
+    }
+
+    /// <summary>
+    /// "+0.52" / "-0.07". Rounds first, so a tiny negative like -0.001 shows as "+0.00"
+    /// (.NET's "+0.00;-0.00" format would print "-+0.00" for it).
+    /// </summary>
+    private static string Signed(double value)
+    {
+        double rounded = Math.Round(value, 2) + 0.0; // + 0.0 turns -0.0 into 0.0
+        return rounded.ToString("+0.00;-0.00;+0.00", CultureInfo.InvariantCulture);
     }
 
     private static void DrawLegend(int left, bool mapOn)

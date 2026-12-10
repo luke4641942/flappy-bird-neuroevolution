@@ -65,8 +65,8 @@ void RunTraining()
                 {
                     savedScore = (int)population.BestScore;
                     BrainFile.Save(population.BestBrain, savedScore, population.BestBrainGeneration, path);
-                    lastSave = $"Saved brain: {savedScore} pipes (gen {population.BestBrainGeneration})";
-                    Console.WriteLine($"New best brain saved: {savedScore} pipes, generation {population.BestBrainGeneration} -> {path}");
+                    lastSave = $"Saved brain: {Renderer.Commas(savedScore)} pipes (gen {population.BestBrainGeneration})";
+                    Console.WriteLine($"New best brain saved: {Renderer.Commas(savedScore)} pipes, generation {population.BestBrainGeneration} -> {path}");
                 }
             }
         });
@@ -76,14 +76,14 @@ void RunTraining()
         Renderer.Draw(world, population.Birds, new Hud(
             TopLeft:     $"Generation {population.Generation}   Speed {speed.Label}  [1-4]",
             TopRight:    $"Alive {population.AliveCount} / {population.Size}",
-            BottomLeft:  $"Training cap {population.PipeLimit}",
+            BottomLeft:  $"Training cap {Renderer.Commas(population.PipeLimit)}",
             BottomRight: lastSave,
             Progress:    (float)population.CurrentScore / population.PipeLimit));
 
         // 5. Solved: 10+ birds reached the maximum cap, so training has stopped
         if (population.TrainingComplete)
             Renderer.DrawBanner("TRAINING COMPLETE",
-                $"10+ birds flew all {population.PipeLimit:N0} pipes in generation {population.Generation - 1}",
+                $"10+ birds flew all {Renderer.Commas(population.PipeLimit)} pipes in generation {population.Generation - 1}",
                 lastSave,
                 "Close this window, then fly the bird you just trained:",
                 "dotnet run -c Release --project \"Training Flappy Bird/src/FlappyBird\" -- victory latest");
@@ -99,11 +99,14 @@ void RunVictoryLap()
     var world = new World();
     var bird = new Bird();
     var speed = new SpeedControl();
+    double[][]? decision = null;  // the brain's activations at its last decision (what the panel shows)
+    float decisionVelocity = 0;   // the bird's speed at that moment (what the decision map uses)
+    float flapGlow = 0;           // 1 right after a flap, fading to 0: keeps FLAP! visible on screen
 
     while (!Raylib.WindowShouldClose())
     {
-        // R = new run on a fresh random course
         if (Raylib.IsKeyPressed(KeyboardKey.M)) showMap = !showMap;
+        // R = new run on a fresh random course
         if (Raylib.IsKeyPressed(KeyboardKey.R))
         {
             world.Reset();
@@ -111,21 +114,29 @@ void RunVictoryLap()
         }
 
         // One bird, no training cap: it flies until it crashes (or forever)
+        flapGlow = Math.Max(0, flapGlow - Raylib.GetFrameTime() * 4); // fades out over 0.25 s
         speed.RunFrame(() =>
         {
             if (!bird.IsAlive) return;
-            if (brain.ShouldFlap(bird, world)) bird.Flap();
+            // Capture the decision BEFORE the bird moves, so the panel shows what the brain saw when it chose
+            decision = BrainView.Decide(brain, bird, world);
+            decisionVelocity = bird.Velocity;
+            if (brain.ShouldFlap(bird, world))
+            {
+                bird.Flap();
+                flapGlow = 1;
+            }
             world.Update(World.FixedDt, [bird]);
         });
 
         Raylib.BeginDrawing();
         Renderer.Draw(world, [bird], new Hud(
             TopLeft:     $"Victory lap   Speed {speed.Label}  [1-4]",
-            TopRight:    $"{who}: gen {info.Generation}, trained to {info.Score}",
-            BottomLeft:  bird.IsAlive ? $"Score {bird.Score}" : $"Crashed at {bird.Score}!",
+            TopRight:    $"{who}: gen {info.Generation}, trained to {Renderer.Commas(info.Score)}",
+            BottomLeft:  bird.IsAlive ? $"Score {Renderer.Commas(bird.Score)}" : $"Crashed at {Renderer.Commas(bird.Score)}!",
             BottomRight: "R = new run"),
-            underPipes: showMap ? () => BrainView.DrawDecisionMap(brain, bird, world) : null);
-        BrainView.DrawPanel(new Population.BirdBrain(bird, brain), world, $"{who} brain", $"generation {info.Generation}", showMap);
+            underPipes: showMap ? () => BrainView.DrawDecisionMap(brain, decisionVelocity, world) : null);
+        BrainView.DrawPanel(brain.Mlp, decision, flapGlow, $"{who} brain", $"generation {info.Generation}", showMap);
         Raylib.EndDrawing();
     }
 }

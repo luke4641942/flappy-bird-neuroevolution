@@ -60,7 +60,7 @@ public static class Renderer
         DrawPipeRect(x, gapBottom, w, World.Height - gapBottom);
 
         // The pipe's number, just below the gap on the bottom pipe. Faded once the birds are past it.
-        string label = pipe.Number.ToString();
+        string label = Commas(pipe.Number);
         int textX = x + (w - Raylib.MeasureText(label, PipeNumberFontSize)) / 2;
         Raylib.DrawText(label, textX, gapBottom + 10, PipeNumberFontSize, pipe.Passed ? PassedNumber : Color.White);
     }
@@ -115,6 +115,9 @@ public static class Renderer
             Raylib.DrawRectangleLines(bx, by, barWidth, barHeight, Color.White);
         }
     }
+
+    /// <summary>1000000 -> "1,000,000". Invariant culture, so it's commas on every computer.</summary>
+    public static string Commas(int n) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
 
     private static void DrawTextRight(string text, int y) =>
         Raylib.DrawText(text, World.Width - Padding - Raylib.MeasureText(text, HudFontSize), y, HudFontSize, Color.White);
